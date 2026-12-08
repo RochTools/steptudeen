@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle, Bell, CalendarDays, ChevronDown, Compass,
-  MapPin, MapPinned, Menu, Search, SlidersHorizontal, Sunrise, User, X, BookOpen, ScrollText, ArrowRight, CircleDot, Heart, LayoutDashboard, Landmark, Download, Sparkles,
+  MapPin, MapPinned, Menu, Search, SlidersHorizontal, Sunrise, User, X, BookOpen, ScrollText, ArrowRight, CircleDot, Heart, LayoutDashboard, Landmark, Download, Sparkles, GraduationCap,
 } from 'lucide-react';
 import { Mosque } from '../types';
 import CelestialHeaderScene from './CelestialHeaderScene';
@@ -65,6 +65,7 @@ const SECTIONS = [
   { title: 'Tasbih Counter', subtitle: 'Daily dhikr', nav: 'tasbih' },
   { title: 'Qibla Direction', subtitle: 'Find the Qibla', nav: 'qibla' },
   { title: '99 Names of Allah', subtitle: 'Asma ul Husna', nav: 'names99' },
+  { title: 'Noorani Qaida', subtitle: 'Learn to read the Quran', nav: 'noorani' },
   { title: 'Nearby Mosques', subtitle: 'Jumu’ah timings', nav: 'mosques' },
 ];
 
@@ -189,6 +190,7 @@ const HOME_CARDS: HomeCardConfig[] = [
   { theme: 'amber',  urdu: 'تسبیح کاؤنٹر',   label: 'Tasbih',           desc: 'Remember Allah with every breath.',   decor: 'beads',   nav: 'tasbih' },
   { theme: 'blue',   urdu: 'قبلہ رخ سمت',     label: 'Qibla',            desc: 'Find the right direction.',           decor: 'compass', nav: 'qibla' },
   { theme: 'amber',  urdu: 'اللہ کے 99 نام',  label: '99 Names of Allah', desc: 'Asma ul Husna with meanings.',        decor: 'dome',    nav: 'names99' },
+  { theme: 'green',  urdu: 'نورانی قاعدہ',    label: 'Noorani Qaida',    desc: 'Learn to read the Quran.',            decor: 'lotus',   nav: 'noorani' },
   { theme: 'white',  urdu: 'میرا ڈش بورڈ',    label: 'My Dashboard',     desc: 'Your personal Islamic space.',        decor: 'dome',    nav: 'user-dashboard' },
   { theme: 'coral',  urdu: 'صحیح بخاری',      label: 'Sahih Bukhari',    desc: 'صحیح بخاری',      decor: 'dome', hadithBook: 'bukhari', count: 7563 },
   { theme: 'teal',   urdu: 'صحیح مسلم',       label: 'Sahih Muslim',     desc: 'صحیح مسلم',       decor: 'dome', hadithBook: 'muslim', count: 3033 },
@@ -412,7 +414,7 @@ const HomeCard: React.FC<{ config: HomeCardConfig; onClick: () => void; wide?: b
   const Icon = config.hadithBook ? BookOpen : config.nav === 'quran' ? BookOpen
     : config.nav === 'qibla' ? Compass : config.nav === 'tasbih' ? CircleDot
     : config.nav === 'duas' ? Heart : config.nav === 'user-dashboard' ? LayoutDashboard
-    : config.nav === 'names99' ? Sparkles : Landmark;
+    : config.nav === 'names99' ? Sparkles : config.nav === 'noorani' ? GraduationCap : Landmark;
   // حدیث والے کارڈ جیسا انداز: سفید کارڈ، درمیان میں گول نیلا آئیکن، نام، نیچے نیلی گولی
   const pill = config.hadithBook && config.count ? `${config.count.toLocaleString('en-US')} Hadith` : config.urdu;
   return (
