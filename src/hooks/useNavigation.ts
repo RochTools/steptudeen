@@ -123,6 +123,11 @@ export const useNavigation = ({
         return;
       }
 
+      if (current === 'noorani') {
+        window.dispatchEvent(new Event('noorani-back'));
+        return;
+      }
+
       if (current === 'hadith') {
         window.dispatchEvent(new Event('hadith-back'));
         return;
