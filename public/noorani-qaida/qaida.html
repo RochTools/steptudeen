@@ -297,11 +297,28 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 let muted = false;
 const player = new Audio();
 player.preload = 'auto';
+/* آواز کے ذرائع (ترتیب وار): jsDelivr → GitHub raw → ایپ کے اندر والی audio/ (اگر رکھی ہو) */
+const AUDIO_BASES = [
+  'https://cdn.jsdelivr.net/gh/RochTools/Noorani-Qaida-Audio@main/audio/',
+  'https://raw.githubusercontent.com/RochTools/Noorani-Qaida-Audio/main/audio/',
+  'audio/'
+];
+let curKey = null, curBase = 0;
+function loadAndPlay(){
+  player.src = AUDIO_BASES[curBase] + curKey;
+  player.currentTime = 0;
+  const pr = player.play();
+  if(pr && pr.catch) pr.catch(()=>{});
+}
+player.addEventListener('error', () => {
+  if(!curKey) return;
+  if(curBase < AUDIO_BASES.length - 1){ curBase++; loadAndPlay(); }
+  else toast('آواز لوڈ نہیں ہو سکی — انٹرنیٹ چیک کریں');
+});
 function play(key){
   if(!key || muted) return;
-  player.src = 'audio/' + key;
-  player.currentTime = 0;
-  player.play().catch(()=>{});
+  curKey = key; curBase = 0;
+  loadAndPlay();
 }
 function stopAudio(){ try{ player.pause(); }catch(e){} }
 $('#muteBtn').onclick = () => {
