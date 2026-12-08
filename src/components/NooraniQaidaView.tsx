@@ -20,6 +20,8 @@ const GRAD = 'linear-gradient(135deg,#3b8bff 0%,#1a63d8 100%)';
 export const NooraniQaidaView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuOpenRef = useRef(false);
+  menuOpenRef.current = menuOpen;
   const [state, setState] = useState<QState>({ view: 'home', muted: false, page: 1, total: 32, title: '' });
 
   const send = useCallback((msg: Record<string, unknown>) => {
@@ -38,26 +40,44 @@ export const NooraniQaidaView: React.FC<{ onBack: () => void }> = ({ onBack }) =
     return () => window.removeEventListener('message', onMsg);
   }, []);
 
+  // بیک: قاعدے کی کسی اندرونی اسکرین (کتاب/تربیت/فہرست) میں ہوں تو پہلے قاعدے کے صفحۂ اول پر، دوبارہ دبانے پر ایپ کے ہوم پر
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const onBackRef = useRef(onBack);
+  onBackRef.current = onBack;
+  const handleBack = useCallback(() => {
+    if (menuOpenRef.current) { setMenuOpen(false); return; }
+    if (stateRef.current.view !== 'home') { send({ view: 'home' }); return; }
+    onBackRef.current();
+  }, [send]);
+  useEffect(() => {
+    const h = () => handleBack();
+    window.addEventListener('noorani-back', h);
+    return () => window.removeEventListener('noorani-back', h);
+  }, [handleBack]);
+
   const isBook = state.view === 'book';
   const title = isBook && state.title ? `${state.title} · ${state.page}/${state.total}` : 'Noorani Qaida';
 
   return createPortal(
     <div className="fixed inset-0 z-[60] flex flex-col" style={{ background: '#f3f7ff' }}>
       <div
-        className="relative flex items-center justify-between gap-2 px-3 pb-2"
-        style={{ paddingTop: 'calc(0.5rem + var(--sat, 0px))', background: GRAD, boxShadow: '0 4px 14px rgba(26,99,216,.35)' }}
+        dir="ltr"
+        className="relative flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 pb-2"
+        style={{ paddingTop: 'calc(0.5rem + var(--sat, 0px))', boxShadow: '0 2px 10px rgba(15,35,71,.08)' }}
       >
         <button
-          onClick={onBack}
-          className="flex items-center gap-1 rounded-full bg-white px-3 py-2 text-[11px] font-bold text-[#1a63d8] shadow-md"
+          onClick={handleBack}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-white shadow-md"
+          style={{ background: GRAD }}
           aria-label="Back"
         >
-          <ArrowLeft size={13} /> Back
+          <ArrowLeft size={18} />
         </button>
-        <div className="min-w-0 flex-1 truncate text-center text-xs font-bold text-white" dir="auto">{title}</div>
+        <div className="min-w-0 flex-1 truncate text-center text-sm font-bold text-[#0f2347]" dir="auto">{title}</div>
         <button
           onClick={() => setMenuOpen(o => !o)}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700"
           aria-label="Menu"
           aria-expanded={menuOpen}
         >
