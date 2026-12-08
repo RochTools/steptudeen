@@ -149,12 +149,43 @@ h2.sec:after{content:""; flex:1; height:2px; background:linear-gradient(90deg,#E
 
 footer.credit{opacity:.55; font-size:11.5px; text-align:center; margin:26px 0 8px; line-height:2}
 
-/* ===== StepTuDeen embed (?embed=1): ایپ کی اپنی ٹاپ بار ہے، یہاں صرف ٹیبز ===== */
-html.embed .brand{display:none}
-html.embed header .bar{padding-top:6px;padding-bottom:6px;gap:6px}
-html.embed nav.tabs{flex:1;justify-content:space-between;gap:4px}
-html.embed nav.tabs button{flex:1;padding:7px 4px;font-size:13px}
-html.embed main{padding-bottom:40px}
+/* ===== StepTuDeen رنگ: نیلا / سفید (ایپ جیسا) ===== */
+:root{--cream:#f3f7ff;--paper:#fff;--red:#1a63d8;--red2:#3b8bff;--gold:#1a63d8;--gold2:#3b8bff;--ink:#0f2347;--green:#16813a;--blue:#103d91;
+  --shadow:0 10px 28px rgba(20,60,140,.20)}
+body{background:#f3f7ff}
+header{background:linear-gradient(135deg,#3b8bff,#1a63d8); color:#fff; border-bottom:0; box-shadow:0 4px 16px rgba(26,99,216,.35)}
+nav.tabs button{color:#fff; border-color:rgba(255,255,255,.45); background:rgba(255,255,255,.12)}
+nav.tabs button.on{background:#fff; color:#1a63d8; border-color:#fff}
+.sigil{background:#fff; color:#1a63d8; box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.hero{border-color:#cfe0ff}
+.hero .veil{background:linear-gradient(180deg,transparent,rgba(10,35,90,.86)); color:#fff}
+.btn{background:linear-gradient(135deg,#3b8bff,#1a63d8); color:#fff; box-shadow:0 6px 16px rgba(26,99,216,.4)}
+.btn.alt{background:#eaf2ff; color:#1a63d8; box-shadow:0 4px 12px rgba(26,99,216,.18)}
+.card,.drill,.arena,.flash,.idx{border-color:#d6e4ff; box-shadow:0 4px 14px rgba(26,99,216,.10)}
+.card .num{color:#fff}
+h2.sec:after{background:linear-gradient(90deg,#cfe0ff,transparent)}
+.badge.gold{background:linear-gradient(135deg,#3b8bff,#1a63d8); color:#fff}
+.iconbtn{border-color:#cfe0ff; box-shadow:0 3px 10px rgba(26,99,216,.14)}
+.frame{background:linear-gradient(135deg,#103d91,#3b8bff 30%,#103d91 60%,#1a63d8)}
+.frame:before{border-color:rgba(255,255,255,.8)}
+.tap:hover{background:rgba(59,139,255,.14); box-shadow:0 0 0 2px rgba(59,139,255,.75) inset}
+.tap.hit{background:rgba(59,139,255,.30); box-shadow:0 0 0 3px #3b8bff, 0 0 22px rgba(59,139,255,.7)}
+.tap.num{background:rgba(59,139,255,.12); box-shadow:0 0 0 2px rgba(59,139,255,.8) inset}
+.pageno{border-color:#cfe0ff}
+.playbig{background:linear-gradient(135deg,#3b8bff,#1a63d8); color:#fff; box-shadow:0 8px 18px rgba(26,99,216,.4)}
+.idx .row{border-bottom-color:#e3ecfb}
+.idx .row:hover{background:#eef4ff}
+#toast{background:#0f2347; color:#fff}
+
+/* ===== کتاب کھلنے پر صرف قاعدہ: نوٹ، سلائیڈر اور تیر ہٹا دیے (سوائپ سے صفحہ بدلتا ہے) ===== */
+#v-book .bookbar,#v-book .pager,#v-book .hint{display:none}
+
+/* ===== StepTuDeen embed (?embed=1): اوپر کی سب چیزیں ایپ کے تین ڈاٹ مینیو میں ===== */
+html.embed header{display:none}
+html.embed main{padding:6px 0 28px}
+html.embed #v-book.on{display:flex;align-items:center;min-height:calc(100dvh - 34px)}
+html.embed #v-home,html.embed #v-practice,html.embed #v-index{padding:8px clamp(10px,3vw,22px)}
+html.embed #v-book .spread{width:min(100vw - 12px, calc((100dvh - 16px - 2*var(--frame)) * .6355 + 2*var(--frame)))}
 </style>
 </head>
 <body>
@@ -248,8 +279,7 @@ html.embed main{padding-bottom:40px}
     <div class="idx" id="idxList"></div>
     <p class="hint">تمام صفحات پر ٹیپ آڈیو دستیاب ہے — سرخ/سرے والے کھانوں کو چھو کر دیکھیں</p>
     <footer class="credit">
-      مواد: equranschool.com · آڈیو: nooresahar/noorani (رضامندی حاصل کریں)<br>
-      یہ ماڈیول کھلا ذریعہ ہے — اپنے ایپ میں شامل کریں
+      مواد: equranschool.com · آڈیو: nooresahar/noorani
     </footer>
   </section>
 </main>
@@ -350,14 +380,15 @@ document.addEventListener('keydown', (e) => {
     if(e.key === ' '){ e.preventDefault(); }
   }
 });
-// swipe
-let tx = null;
-$('#pageWrap').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
-$('#pageWrap').addEventListener('touchend', e => {
+// swipe (دائیں/بائیں): دائیں طرف سوائپ = اگلا صفحہ، بائیں = پچھلا
+let tx = null, ty = null;
+const swipeEl = $('#v-book');
+swipeEl.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+swipeEl.addEventListener('touchend', e => {
   if(tx === null) return;
-  const dx = e.changedTouches[0].clientX - tx;
-  if(Math.abs(dx) > 55) go(page + (dx > 0 ? -1 : 1));
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
   tx = null;
+  if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) go(page + (dx > 0 ? 1 : -1));
 }, {passive:true});
 
 /* ---------- home cards ---------- */
@@ -558,6 +589,22 @@ DRILLS.forEach(d => {
 
 /* ---------- boot ---------- */
 renderPage();
+
+/* ---------- StepTuDeen: ایپ کا تین ڈاٹ مینیو ---------- */
+(function(){
+  const post = () => { try{ const v = $$('.view').find(x => x.classList.contains('on')); parent.postMessage({type:'nq-state', view: v ? v.id.slice(2) : 'home', muted, page: page+1, total: PAGES, title: $('#takhtiBadge').textContent}, '*'); }catch(e){} };
+  const _sv = showView; showView = function(v){ _sv(v); post(); };
+  const _rp = renderPage; renderPage = function(){ _rp(); post(); };
+  $('#muteBtn').addEventListener('click', () => setTimeout(post, 0));
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if(d.type !== 'nq-cmd') return;
+    if(d.view){ showView(d.view); if(d.view === 'book') renderPage(); }
+    if(d.toggleMute) $('#muteBtn').click();
+    if(d.ready) post();
+  });
+  post();
+})();
 </script>
 </body>
 </html>
