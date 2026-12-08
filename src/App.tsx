@@ -19,6 +19,7 @@ import { HomeView } from './components/HomeView';
 // These components are loaded only when the user opens the relevant page.
 const QuranView       = lazy(() => import('./components/QuranView').then(m => ({ default: m.QuranView })));
 const NamesOfAllahView = lazy(() => import('./components/NamesOfAllahView').then(m => ({ default: m.NamesOfAllahView })));
+const NooraniQaidaView = lazy(() => import('./components/NooraniQaidaView').then(m => ({ default: m.NooraniQaidaView })));
 const HadithView      = lazy(() => import('./components/HadithView').then(m => ({ default: m.HadithView })));
 const NamazView       = lazy(() => import('./components/NamazView').then(m => ({ default: m.NamazView })));
 const DuasView        = lazy(() => import('./components/DuasView').then(m => ({ default: m.DuasView })));
@@ -370,6 +371,7 @@ export default function App() {
               {currentView === 'namaz' && <NamazView />}
               {currentView === 'duas' && <DuasView />}
               {currentView === 'names99' && <NamesOfAllahView onBack={() => nav.goBack()} />}
+              {currentView === 'noorani' && <NooraniQaidaView onBack={() => nav.goBack()} />}
 
               {currentView === 'tasbih' && (
                 <div className="flex flex-col justify-center animate-fadeIn flex-1 bg-[#fef2c7]">
